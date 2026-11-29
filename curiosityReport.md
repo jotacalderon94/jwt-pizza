@@ -72,6 +72,19 @@ Our actual jobs also used environment-specific working directories and variable 
 
 **Evidence and result.** The commit history included a July 17 change described as `updating ci-cd from tf to opentofu`. A screenshot of a later pull-request CI run showed a successful workflow with test, build, OpenTofu Format, and OpenTofu Plan jobs. That screenshot verifies CI validation and planning, not a production `apply`. In my experience, this tooling change was considerably simpler than resolving the earlier cross-stack dependencies.
 
+### CI/CD Errors Observed During the Migration
+
+During the infrastructure refactoring and tooling migration, I encountered several CI/CD failures:
+
+- **Terraform Plan:** `Terraform exited with code 1.`
+- **OpenTofu Format:** `OpenTofu exited with code 3.`
+
+In both cases, the application testing and build stages completed successfully, while the infrastructure validation stages failed.
+
+The OpenTofu formatting failure was consistent with configuration files not meeting the expected formatting standards. The exact cause of the Terraform planning failure could not be recovered because the original workflow logs had expired.
+
+Subsequent workflow executions successfully completed the infrastructure formatting and planning stages. These failures demonstrated the importance of including infrastructure-specific validation in CI/CD pipelines, since successful application tests do not necessarily guarantee valid infrastructure configurations.
+
 ### Generic reproduction: demonstrate the dependency pattern without internal AWS resources
 
 This is a **safe illustrative reproduction**, based on the same Terraform/OpenTofu concepts, not a record of commands executed against OIT infrastructure. It uses the `local` provider and separate local state files, so no AWS credentials or charges are required. It has **not been run for this report**; the outputs below are expectations to verify if executed.
