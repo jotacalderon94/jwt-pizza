@@ -212,11 +212,23 @@ Five authorized production peer attempts were performed on December 8, 2026.
 
 Pending — no peer test or results provided.
 
-## Combined Summary of Learnings
+## Summary of Learnings
 
 ### Jose Calderon
 
-The peer tests reinforced the importance of server-side authentication and authorization rather than relying on frontend restrictions. They also showed why HTTP status codes must be interpreted alongside response content and persisted state. A successful response can be unrelated to authentication, and a failed response can still accompany a database change. Error disclosure and CORS behavior require separate evaluation. Local regression tests provide useful remediation evidence but do not replace production validation.
+One of my biggest takeaways from this assignment was that security is not only about protecting a system from malicious individuals, but also about protecting it from our own mistakes, assumptions, and lack of knowledge as developers.
+
+For example, I noticed that our JWT Pizza deployments initially shared the same administrator credentials. Although we are trusted as students, relying on that trust creates an unnecessary security risk. In a professional environment, an employee could accidentally expose credentials, and if those credentials are shared across multiple systems, a single mistake could compromise much more than the original application. This reinforced the importance of unique credentials, least privilege, proper secrets management, and defense in depth.
+
+Another concern I developed during this assignment was not necessarily the existence of vulnerabilities, but my ability to identify them. Our repositories are publicly accessible, meaning that someone familiar with the original implementation could already know about potential weaknesses in future deployments if those vulnerabilities remain unaddressed. Public source code is not inherently insecure, but applications should be designed to remain secure even when their implementation is known.
+
+The penetration testing process itself took approximately three hours of experimentation, verification, and analysis. The peer tests reinforced the importance of server-side authentication and authorization rather than relying on frontend restrictions. I also learned that HTTP status codes must be interpreted alongside response content and persisted state. A successful response does not necessarily confirm a successful attack, and an error response can still occur after a database modification. Similarly, error disclosure and CORS behavior require separate evaluation.
+
+Throughout the vulnerability lifecycle, I learned the importance of identifying potential weaknesses, collecting evidence, evaluating their actual impact, implementing corrections, and verifying that those corrections work without introducing regressions. Local regression tests provide valuable remediation evidence, but they do not replace production validation.
+
+Moving forward, I would like to develop the habit of performing an initial security assessment whenever I start working with an existing codebase. Before introducing new features, I want to understand its authentication mechanisms, authorization controls, database interactions, dependency risks, and existing security assumptions.
+
+Ultimately, this assignment reinforced my understanding that security is a continuous engineering responsibility rather than a final step in software development. Good security practices should protect applications not only against intentional attacks but also against unintentional mistakes and oversights made by the people responsible for building and maintaining them.
 
 ### Jacob Unalp
 
@@ -235,19 +247,3 @@ Jose reports the corrected backend image from commit `d6a67f8` was deployed succ
 - Case 4 remains classified as an observed HTTP 500 for invalid pagination with a potential, unproven A05 injection concern. The post-remediation 400/200 results show validation behavior only; no SQL injection result is claimed.
 - Investigation of the earlier logger.test.js failure showed a test-harness configuration mismatch, not an application regression: Dockerfile.test copied config.production.js, whose component label differs from the development label asserted by the test. Dockerfile.test now uses a test-only configuration; the logger test passes without changing its expectation. Its network down messages come from the test mock that deliberately rejects fetch and verifies error handling. The final unfiltered isolated Docker run passed 7 suites and 52 tests. The new metrics test verifies request tracking, counter increments, duration sums/counts, and OTLP payload export through mocked fetch. No live Grafana logging or metrics endpoint was contacted, so external service delivery remains unverified. No production validation is claimed.
 - Cases 1 through 5 have implemented corrections verified by targeted local Docker tests; the final unfiltered suite passed 7 suites and 52 tests. For Case 5, the unique key is only part of fresh-schema creation: existing production schemas are unchanged, existing accounts are not automatically modified, and the manual audit/reconciliation/index plan above remains necessary to close concurrency races. Logging and metrics code paths passed local tests with mocked network calls; delivery to live external services has not been verified. No production validation is claimed. The course-specific severity scale is used; scores remain provisional where demonstrated local impact does not map exactly to a rubric category.
-
-## Summary of Learnings
-
-### Jose Calderon
-
-One of my biggest takeaways from this assignment was that security is not only about protecting a system from malicious individuals, but also about protecting it from our own mistakes, assumptions, and lack of knowledge as developers.
-
-For example, I noticed that our JWT Pizza deployments initially shared the same administrator credentials. Although we are trusted as students, relying on that trust creates an unnecessary security risk. In a professional environment, an employee could accidentally expose credentials, and if those credentials are shared across multiple systems, a single mistake could compromise much more than the original application. This reinforced the importance of unique credentials, least privilege, proper secrets management, and defense in depth.
-
-Another concern I developed during this assignment was not necessarily the existence of vulnerabilities, but my ability to identify them. Our repositories are publicly accessible, meaning that someone familiar with the original implementation could already know about potential weaknesses in future deployments if those vulnerabilities remain unaddressed. Public source code is not inherently insecure, but applications should be designed to remain secure even when their implementation is known.
-
-The penetration testing process itself took approximately three hours of experimentation, verification, and analysis. I learned that an unexpected HTTP response does not necessarily confirm a vulnerability, and that even an error response can occur after a successful database modification. Identifying a vulnerability requires understanding the application's behavior, collecting evidence, evaluating its actual impact, implementing corrections, and verifying that those corrections work without introducing regressions.
-
-Moving forward, I would like to develop the habit of performing an initial security assessment whenever I start working with an existing codebase. Before introducing new features, I want to understand its authentication mechanisms, authorization controls, database interactions, dependency risks, and existing security assumptions.
-
-Ultimately, this assignment reinforced my understanding that security is a continuous engineering responsibility rather than a final step in software development. Good security practices should protect applications not only against intentional attacks but also against unintentional mistakes and oversights made by the people responsible for building and maintaining them.
